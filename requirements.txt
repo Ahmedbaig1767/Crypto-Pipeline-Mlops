@@ -1,0 +1,15 @@
+
+flask
+gunicorn
+pandas
+numpy
+scikit-learn
+statsmodels
+yfinance
+joblib
+requests
+python-dotenv
+pytest
+pytest-flask
+flake8
+black
