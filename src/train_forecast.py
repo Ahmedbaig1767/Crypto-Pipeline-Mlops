@@ -1,4 +1,3 @@
-
 import os
 import json
 import joblib
@@ -30,10 +29,7 @@ train_data = prices.iloc[:-7]
 test_data = prices.iloc[-7:]
 
 # Train evaluation model
-evaluation_model = ARIMA(
-    train_data,
-    order=(5, 1, 0)
-).fit()
+evaluation_model = ARIMA(train_data, order=(5, 1, 0)).fit()
 
 # Predict last 7 days
 test_predictions = evaluation_model.forecast(steps=7)
@@ -41,26 +37,21 @@ test_predictions = evaluation_model.forecast(steps=7)
 # Calculate metrics
 mae = mean_absolute_error(test_data, test_predictions)
 
-rmse = np.sqrt(
-    mean_squared_error(test_data, test_predictions)
-)
+rmse = np.sqrt(mean_squared_error(test_data, test_predictions))
 
-mape = np.mean(
-    np.abs((test_data.values - test_predictions.values)
-           / test_data.values)
-) * 100
+mape = (
+    np.mean(np.abs((test_data.values - test_predictions.values) / test_data.values))
+    * 100
+)
 
 metrics = {
     "MAE": round(float(mae), 2),
     "RMSE": round(float(rmse), 2),
-    "MAPE": round(float(mape), 2)
+    "MAPE": round(float(mape), 2),
 }
 
 # Train final model on complete dataset
-final_model = ARIMA(
-    prices,
-    order=(5, 1, 0)
-).fit()
+final_model = ARIMA(prices, order=(5, 1, 0)).fit()
 
 # Save trained model
 model_path = os.path.join(MODEL_DIR, "btc_arima_model.pkl")
@@ -76,15 +67,10 @@ with open(metrics_path, "w") as file:
 forecast = final_model.forecast(steps=7)
 
 future_dates = pd.date_range(
-    start=prices.index[-1] + pd.Timedelta(days=1),
-    periods=7,
-    freq="D"
+    start=prices.index[-1] + pd.Timedelta(days=1), periods=7, freq="D"
 )
 
-forecast_df = pd.DataFrame({
-    "Date": future_dates,
-    "Predicted_Close": forecast.values
-})
+forecast_df = pd.DataFrame({"Date": future_dates, "Predicted_Close": forecast.values})
 
 forecast_path = os.path.join(MODEL_DIR, "forecast.csv")
 forecast_df.to_csv(forecast_path, index=False)

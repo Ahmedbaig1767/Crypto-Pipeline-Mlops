@@ -1,13 +1,9 @@
-
-import sys
 import os
+import sys
 
-sys.path.insert(
-    0,
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-)
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.app import app
+from app.app import app  # noqa: E402
 
 
 def test_health_endpoint():
@@ -27,10 +23,7 @@ def test_metrics_endpoint():
 def test_prediction_endpoint():
     client = app.test_client()
 
-    response = client.post(
-        "/predict",
-        json={"forecast_days": 7}
-    )
+    response = client.post("/predict", json={"forecast_days": 7})
 
     assert response.status_code == 200
 
@@ -42,10 +35,7 @@ def test_prediction_endpoint():
 def test_invalid_forecast_days():
     client = app.test_client()
 
-    response = client.post(
-        "/predict",
-        json={"forecast_days": 100}
-    )
+    response = client.post("/predict", json={"forecast_days": 100})
 
     assert response.status_code == 400
 
@@ -53,9 +43,6 @@ def test_invalid_forecast_days():
 def test_empty_json():
     client = app.test_client()
 
-    response = client.post(
-        "/predict",
-        json={}
-    )
+    response = client.post("/predict", json={})
 
     assert response.status_code == 200

@@ -1,4 +1,3 @@
-
 import os
 import json
 import time
@@ -29,11 +28,13 @@ if os.path.exists(MODEL_PATH):
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({
-        "status": "ok" if model is not None else "model_not_loaded",
-        "uptime_seconds": round(time.time() - START_TIME, 2),
-        "model_version": MODEL_VERSION
-    }), 200 if model is not None else 503
+    return jsonify(
+        {
+            "status": "ok" if model is not None else "model_not_loaded",
+            "uptime_seconds": round(time.time() - START_TIME, 2),
+            "model_version": MODEL_VERSION,
+        }
+    ), (200 if model is not None else 503)
 
 
 @app.route("/predict", methods=["POST"])
@@ -46,37 +47,46 @@ def predict():
 
         forecast_days = payload.get("forecast_days", 7)
 
-        if (isinstance(forecast_days, bool)
-                or not isinstance(forecast_days, int)
-                or not 1 <= forecast_days <= 30):
-            return jsonify({
-                "error": "forecast_days must be an integer between 1 and 30"
-            }), 400
+        if (
+            isinstance(forecast_days, bool)
+            or not isinstance(forecast_days, int)
+            or not 1 <= forecast_days <= 30
+        ):
+            return (
+                jsonify({"error": "forecast_days must be an integer between 1 and 30"}),
+                400,
+            )
 
         historical_data = payload.get("historical_data")
 
         if historical_data is not None:
             if not isinstance(historical_data, list) or len(historical_data) < 100:
-                return jsonify({
-                    "error": "historical_data must be a list with at least 100 values"
-                }), 400
+                return (
+                    jsonify(
+                        {
+                            "error": "historical_data must be a list with at least 100 values"
+                        }
+                    ),
+                    400,
+                )
 
             try:
                 values = np.array(historical_data, dtype=float)
             except (ValueError, TypeError):
-                return jsonify({
-                    "error": "historical_data must contain numeric values"
-                }), 400
+                return (
+                    jsonify({"error": "historical_data must contain numeric values"}),
+                    400,
+                )
 
             if not np.isfinite(values).all() or (values <= 0).any():
-                return jsonify({
-                    "error": "Historical prices must be positive finite numbers"
-                }), 400
+                return (
+                    jsonify(
+                        {"error": "Historical prices must be positive finite numbers"}
+                    ),
+                    400,
+                )
 
-            prediction_model = ARIMA(
-                values,
-                order=(5, 1, 0)
-            ).fit()
+            prediction_model = ARIMA(values, order=(5, 1, 0)).fit()
 
             forecast = prediction_model.forecast(steps=forecast_days)
             last_date = pd.Timestamp.now().normalize()
@@ -91,29 +101,27 @@ def predict():
             last_date = pd.to_datetime(data.index[-1])
 
         future_dates = pd.date_range(
-            start=last_date + pd.Timedelta(days=1),
-            periods=forecast_days,
-            freq="D"
+            start=last_date + pd.Timedelta(days=1), periods=forecast_days, freq="D"
         )
 
         predictions = []
 
         for date, price in zip(future_dates, forecast):
-            predictions.append({
-                "date": date.strftime("%Y-%m-%d"),
-                "predicted_close": round(float(price), 2)
-            })
+            predictions.append(
+                {
+                    "date": date.strftime("%Y-%m-%d"),
+                    "predicted_close": round(float(price), 2),
+                }
+            )
 
-        return jsonify({
-            "forecast_days": forecast_days,
-            "predictions": predictions
-        }), 200
+        return (
+            jsonify({"forecast_days": forecast_days, "predictions": predictions}),
+            200,
+        )
 
-    except Exception as error:
+    except Exception:
         app.logger.exception("Prediction failed")
-        return jsonify({
-            "error": "Internal prediction error"
-        }), 500
+        return jsonify({"error": "Internal prediction error"}), 500
 
 
 @app.route("/metrics", methods=["GET"])

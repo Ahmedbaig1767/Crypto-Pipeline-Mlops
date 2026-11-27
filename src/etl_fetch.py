@@ -1,4 +1,3 @@
-
 import os
 import yfinance as yf
 
@@ -13,11 +12,7 @@ os.makedirs(DATA_DIR, exist_ok=True)
 print("Downloading Bitcoin historical data...")
 
 btc_data = yf.download(
-    "BTC-USD",
-    period="5y",
-    interval="1d",
-    auto_adjust=True,
-    progress=False
+    "BTC-USD", period="5y", interval="1d", auto_adjust=True, progress=False
 )
 
 if btc_data.empty:
