@@ -1,0 +1,19 @@
+[2026-11-28T13:09:45.384+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-11-28T13:09:45.419+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: btc_daily_etl_pipeline.reload_flask_api_model manual__2026-11-28T13:09:11.457235+00:00 [queued]>
+[2026-11-28T13:09:45.432+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: btc_daily_etl_pipeline.reload_flask_api_model manual__2026-11-28T13:09:11.457235+00:00 [queued]>
+[2026-11-28T13:09:45.433+0000] {taskinstance.py:2867} INFO - Starting attempt 1 of 3
+[2026-11-28T13:09:45.451+0000] {taskinstance.py:2890} INFO - Executing <Task(PythonOperator): reload_flask_api_model> on 2026-11-28 13:09:11.457235+00:00
+[2026-11-28T13:09:45.462+0000] {standard_task_runner.py:104} INFO - Running: ['***', 'tasks', 'run', 'btc_daily_etl_pipeline', 'reload_flask_api_model', 'manual__2026-11-28T13:09:11.457235+00:00', '--job-id', '16', '--raw', '--subdir', 'DAGS_FOLDER/btc_etl_pipeline.py', '--cfg-path', '/tmp/tmpnd5501s5']
+[2026-11-28T13:09:45.467+0000] {standard_task_runner.py:105} INFO - Job 16: Subtask reload_flask_api_model
+[2026-11-28T13:09:45.467+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:70 DeprecationWarning: This process (pid=753) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-11-28T13:09:45.469+0000] {standard_task_runner.py:72} INFO - Started process 755 to run task
+[2026-11-28T13:09:45.565+0000] {task_command.py:467} INFO - Running <TaskInstance: btc_daily_etl_pipeline.reload_flask_api_model manual__2026-11-28T13:09:11.457235+00:00 [running]> on host e64e2e74141a
+[2026-11-28T13:09:45.744+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='btc-mlops' AIRFLOW_CTX_DAG_ID='btc_daily_etl_pipeline' AIRFLOW_CTX_TASK_ID='reload_flask_api_model' AIRFLOW_CTX_EXECUTION_DATE='2026-11-28T13:09:11.457235+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-11-28T13:09:11.457235+00:00'
+[2026-11-28T13:09:45.747+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-11-28T13:09:46.154+0000] {logging_mixin.py:190} INFO - Flask API model reload successful: {'message': 'Model reloaded successfully', 'status': 'success'}
+[2026-11-28T13:09:46.155+0000] {python.py:240} INFO - Done. Returned value was: None
+[2026-11-28T13:09:46.180+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-11-28T13:09:46.181+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=btc_daily_etl_pipeline, task_id=reload_flask_api_model, run_id=manual__2026-11-28T13:09:11.457235+00:00, execution_date=20261128T130911, start_date=20261128T130945, end_date=20261128T130946
+[2026-11-28T13:09:46.289+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-11-28T13:09:46.345+0000] {taskinstance.py:3901} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-11-28T13:09:46.352+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

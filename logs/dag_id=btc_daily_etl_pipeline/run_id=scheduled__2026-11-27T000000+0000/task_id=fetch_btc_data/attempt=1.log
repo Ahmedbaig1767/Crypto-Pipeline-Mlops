@@ -1,0 +1,25 @@
+[2026-11-28T13:09:14.476+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-11-28T13:09:14.547+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: btc_daily_etl_pipeline.fetch_btc_data scheduled__2026-11-27T00:00:00+00:00 [queued]>
+[2026-11-28T13:09:14.581+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: btc_daily_etl_pipeline.fetch_btc_data scheduled__2026-11-27T00:00:00+00:00 [queued]>
+[2026-11-28T13:09:14.582+0000] {taskinstance.py:2867} INFO - Starting attempt 1 of 3
+[2026-11-28T13:09:14.616+0000] {taskinstance.py:2890} INFO - Executing <Task(BashOperator): fetch_btc_data> on 2026-11-27 00:00:00+00:00
+[2026-11-28T13:09:14.641+0000] {standard_task_runner.py:104} INFO - Running: ['***', 'tasks', 'run', 'btc_daily_etl_pipeline', 'fetch_btc_data', 'scheduled__2026-11-27T00:00:00+00:00', '--job-id', '10', '--raw', '--subdir', 'DAGS_FOLDER/btc_etl_pipeline.py', '--cfg-path', '/tmp/tmpn3gdcnoi']
+[2026-11-28T13:09:14.653+0000] {standard_task_runner.py:105} INFO - Job 10: Subtask fetch_btc_data
+[2026-11-28T13:09:14.652+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:70 DeprecationWarning: This process (pid=652) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-11-28T13:09:14.654+0000] {standard_task_runner.py:72} INFO - Started process 653 to run task
+[2026-11-28T13:09:14.796+0000] {task_command.py:467} INFO - Running <TaskInstance: btc_daily_etl_pipeline.fetch_btc_data scheduled__2026-11-27T00:00:00+00:00 [running]> on host e64e2e74141a
+[2026-11-28T13:09:15.251+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='btc-mlops' AIRFLOW_CTX_DAG_ID='btc_daily_etl_pipeline' AIRFLOW_CTX_TASK_ID='fetch_btc_data' AIRFLOW_CTX_EXECUTION_DATE='2026-11-27T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-11-27T00:00:00+00:00'
+[2026-11-28T13:09:15.255+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-11-28T13:09:15.324+0000] {subprocess.py:78} INFO - Tmp dir root location: /tmp
+[2026-11-28T13:09:15.331+0000] {subprocess.py:88} INFO - Running command: ['/usr/bin/bash', '-c', 'python /opt/***/src/etl_fetch.py']
+[2026-11-28T13:09:15.391+0000] {subprocess.py:99} INFO - Output:
+[2026-11-28T13:09:29.544+0000] {subprocess.py:106} INFO - Downloading BTC-USD historical data...
+[2026-11-28T13:09:29.545+0000] {subprocess.py:106} INFO - Raw data saved: /opt/***/data/btc_raw_data.csv
+[2026-11-28T13:09:29.546+0000] {subprocess.py:106} INFO - Close data saved: /opt/***/data/btc_data.csv
+[2026-11-28T13:09:29.546+0000] {subprocess.py:106} INFO - Total records: 1827
+[2026-11-28T13:09:29.876+0000] {subprocess.py:110} INFO - Command exited with return code 0
+[2026-11-28T13:09:29.922+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-11-28T13:09:29.924+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=btc_daily_etl_pipeline, task_id=fetch_btc_data, run_id=scheduled__2026-11-27T00:00:00+00:00, execution_date=20261127T000000, start_date=20261128T130914, end_date=20261128T130929
+[2026-11-28T13:09:29.994+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-11-28T13:09:30.049+0000] {taskinstance.py:3901} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-11-28T13:09:30.054+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

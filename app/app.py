@@ -36,6 +36,28 @@ def health():
         }
     ), (200 if model is not None else 503)
 
+@app.route("/reload", methods=["POST"])
+def reload_model():
+    global model
+
+    try:
+        model_path = os.path.join(
+            BASE_DIR, "models", "btc_arima_model.pkl"
+        )
+
+        model = joblib.load(model_path)
+
+        return jsonify({
+            "status": "success",
+            "message": "Model reloaded successfully"
+        }), 200
+
+    except Exception as e:
+        return jsonify({
+            "status": "error",
+            "message": str(e)
+        }), 500
+
 
 @app.route("/predict", methods=["POST"])
 def predict():

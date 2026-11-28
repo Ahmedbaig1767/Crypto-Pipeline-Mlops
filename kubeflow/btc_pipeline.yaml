@@ -1,0 +1,207 @@
+# PIPELINE DEFINITION
+# Name: btc-forecast-mlops-pipeline
+# Description: Bitcoin data fetching, preprocessing and model training
+components:
+  comp-fetch-btc-data:
+    executorLabel: exec-fetch-btc-data
+    outputDefinitions:
+      artifacts:
+        output_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-preprocess-data:
+    executorLabel: exec-preprocess-data
+    inputDefinitions:
+      artifacts:
+        input_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        output_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-train-and-evaluate:
+    executorLabel: exec-train-and-evaluate
+    inputDefinitions:
+      artifacts:
+        input_data:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        metrics_output:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+        model_output:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+deploymentSpec:
+  executors:
+    exec-fetch-btc-data:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - fetch_btc_data
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'yfinance' 'pandas'\
+          \  &&  python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef fetch_btc_data(output_data: Output[Dataset]):\n    import yfinance\
+          \ as yf\n    import pandas as pd\n\n    data = yf.download(\n        \"\
+          BTC-USD\",\n        period=\"5y\",\n        interval=\"1d\",\n        auto_adjust=True,\n\
+          \        progress=False\n    )\n\n    if data.empty:\n        raise ValueError(\"\
+          No Bitcoin data downloaded\")\n\n    if isinstance(data.columns, pd.MultiIndex):\n\
+          \        data.columns = data.columns.get_level_values(0)\n\n    data = data.reset_index()\n\
+          \    data = data[[\"Date\", \"Open\", \"High\", \"Low\", \"Close\", \"Volume\"\
+          ]]\n    data = data.dropna().drop_duplicates(subset=[\"Date\"])\n    data\
+          \ = data.sort_values(\"Date\")\n\n    data.to_csv(output_data.path, index=False)\n\
+          \n"
+        image: python:3.12-slim
+    exec-preprocess-data:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - preprocess_data
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas'  &&\
+          \  python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef preprocess_data(\n    input_data: Input[Dataset],\n    output_data:\
+          \ Output[Dataset]\n):\n    import pandas as pd\n\n    df = pd.read_csv(input_data.path,\
+          \ parse_dates=[\"Date\"])\n\n    df = df.dropna()\n    df = df.drop_duplicates(subset=[\"\
+          Date\"])\n    df = df.sort_values(\"Date\")\n\n    df[\"MA_7\"] = df[\"\
+          Close\"].rolling(7).mean()\n    df[\"MA_30\"] = df[\"Close\"].rolling(30).mean()\n\
+          \    df[\"Daily_Return\"] = df[\"Close\"].pct_change()\n    df[\"Volatility_7\"\
+          ] = df[\"Daily_Return\"].rolling(7).std()\n\n    df = df.dropna()\n    df.to_csv(output_data.path,\
+          \ index=False)\n\n"
+        image: python:3.12-slim
+    exec-train-and-evaluate:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - train_and_evaluate
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas' 'numpy'\
+          \ 'statsmodels' 'scikit-learn' 'joblib'  &&  python3 -m pip install --quiet\
+          \ --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5;\
+          \ python_version<\"3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef train_and_evaluate(\n    input_data: Input[Dataset],\n    model_output:\
+          \ Output[Model],\n    metrics_output: Output[Metrics]\n):\n    import pandas\
+          \ as pd\n    import joblib\n\n    from statsmodels.tsa.arima.model import\
+          \ ARIMA\n    from sklearn.metrics import (\n        mean_absolute_error,\n\
+          \        mean_squared_error\n    )\n    import numpy as np\n\n    df = pd.read_csv(input_data.path)\n\
+          \    close = df[\"Close\"].astype(float)\n\n    train = close.iloc[:-7]\n\
+          \    test = close.iloc[-7:]\n\n    model = ARIMA(train, order=(5, 1, 0)).fit()\n\
+          \n    predictions = model.forecast(steps=len(test))\n\n    mae = mean_absolute_error(test,\
+          \ predictions)\n    rmse = np.sqrt(mean_squared_error(test, predictions))\n\
+          \    mape = np.mean(\n        np.abs((test.values - predictions.values)\
+          \ / test.values)\n    ) * 100\n\n    joblib.dump(model, model_output.path)\n\
+          \n    metrics_output.log_metric(\"MAE\", float(mae))\n    metrics_output.log_metric(\"\
+          RMSE\", float(rmse))\n    metrics_output.log_metric(\"MAPE\", float(mape))\n\
+          \n"
+        image: python:3.12-slim
+pipelineInfo:
+  description: Bitcoin data fetching, preprocessing and model training
+  name: btc-forecast-mlops-pipeline
+root:
+  dag:
+    tasks:
+      fetch-btc-data:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-fetch-btc-data
+        taskInfo:
+          name: fetch-btc-data
+      preprocess-data:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-preprocess-data
+        dependentTasks:
+        - fetch-btc-data
+        inputs:
+          artifacts:
+            input_data:
+              taskOutputArtifact:
+                outputArtifactKey: output_data
+                producerTask: fetch-btc-data
+        taskInfo:
+          name: preprocess-data
+      train-and-evaluate:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-train-and-evaluate
+        dependentTasks:
+        - preprocess-data
+        inputs:
+          artifacts:
+            input_data:
+              taskOutputArtifact:
+                outputArtifactKey: output_data
+                producerTask: preprocess-data
+        taskInfo:
+          name: train-and-evaluate
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.2
