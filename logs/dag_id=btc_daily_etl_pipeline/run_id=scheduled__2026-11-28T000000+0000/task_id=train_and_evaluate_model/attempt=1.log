@@ -1,0 +1,53 @@
+[2026-11-29T12:29:35.321+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-11-29T12:29:35.399+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: btc_daily_etl_pipeline.train_and_evaluate_model scheduled__2026-11-28T00:00:00+00:00 [queued]>
+[2026-11-29T12:29:35.444+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: btc_daily_etl_pipeline.train_and_evaluate_model scheduled__2026-11-28T00:00:00+00:00 [queued]>
+[2026-11-29T12:29:35.446+0000] {taskinstance.py:2867} INFO - Starting attempt 1 of 3
+[2026-11-29T12:29:35.490+0000] {taskinstance.py:2890} INFO - Executing <Task(BashOperator): train_and_evaluate_model> on 2026-11-28 00:00:00+00:00
+[2026-11-29T12:29:35.516+0000] {standard_task_runner.py:104} INFO - Running: ['***', 'tasks', 'run', 'btc_daily_etl_pipeline', 'train_and_evaluate_model', 'scheduled__2026-11-28T00:00:00+00:00', '--job-id', '19', '--raw', '--subdir', 'DAGS_FOLDER/btc_etl_pipeline.py', '--cfg-path', '/tmp/tmp5f9u1zcg']
+[2026-11-29T12:29:35.527+0000] {standard_task_runner.py:105} INFO - Job 19: Subtask train_and_evaluate_model
+[2026-11-29T12:29:35.535+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:70 DeprecationWarning: This process (pid=2450) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-11-29T12:29:35.544+0000] {standard_task_runner.py:72} INFO - Started process 2451 to run task
+[2026-11-29T12:29:35.714+0000] {task_command.py:467} INFO - Running <TaskInstance: btc_daily_etl_pipeline.train_and_evaluate_model scheduled__2026-11-28T00:00:00+00:00 [running]> on host e64e2e74141a
+[2026-11-29T12:29:35.977+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='btc-mlops' AIRFLOW_CTX_DAG_ID='btc_daily_etl_pipeline' AIRFLOW_CTX_TASK_ID='train_and_evaluate_model' AIRFLOW_CTX_EXECUTION_DATE='2026-11-28T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-11-28T00:00:00+00:00'
+[2026-11-29T12:29:35.979+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-11-29T12:29:36.004+0000] {subprocess.py:78} INFO - Tmp dir root location: /tmp
+[2026-11-29T12:29:36.006+0000] {subprocess.py:88} INFO - Running command: ['/usr/bin/bash', '-c', 'python /opt/***/src/train_forecast.py']
+[2026-11-29T12:29:36.027+0000] {subprocess.py:99} INFO - Output:
+[2026-11-29T12:29:43.546+0000] {subprocess.py:106} INFO - /home/***/.local/lib/python3.12/site-packages/statsmodels/tsa/base/tsa_model.py:480: ValueWarning: No frequency information was provided, so inferred frequency D will be used.
+[2026-11-29T12:29:43.547+0000] {subprocess.py:106} INFO -   self._init_dates(dates, freq)
+[2026-11-29T12:29:43.550+0000] {subprocess.py:106} INFO - /home/***/.local/lib/python3.12/site-packages/statsmodels/tsa/base/tsa_model.py:480: ValueWarning: No frequency information was provided, so inferred frequency D will be used.
+[2026-11-29T12:29:43.551+0000] {subprocess.py:106} INFO -   self._init_dates(dates, freq)
+[2026-11-29T12:29:43.552+0000] {subprocess.py:106} INFO - /home/***/.local/lib/python3.12/site-packages/statsmodels/tsa/base/tsa_model.py:480: ValueWarning: No frequency information was provided, so inferred frequency D will be used.
+[2026-11-29T12:29:43.553+0000] {subprocess.py:106} INFO -   self._init_dates(dates, freq)
+[2026-11-29T12:29:44.713+0000] {subprocess.py:106} INFO - /home/***/.local/lib/python3.12/site-packages/statsmodels/tsa/base/tsa_model.py:480: ValueWarning: No frequency information was provided, so inferred frequency D will be used.
+[2026-11-29T12:29:44.716+0000] {subprocess.py:106} INFO -   self._init_dates(dates, freq)
+[2026-11-29T12:29:44.717+0000] {subprocess.py:106} INFO - /home/***/.local/lib/python3.12/site-packages/statsmodels/tsa/base/tsa_model.py:480: ValueWarning: No frequency information was provided, so inferred frequency D will be used.
+[2026-11-29T12:29:44.718+0000] {subprocess.py:106} INFO -   self._init_dates(dates, freq)
+[2026-11-29T12:29:44.720+0000] {subprocess.py:106} INFO - /home/***/.local/lib/python3.12/site-packages/statsmodels/tsa/base/tsa_model.py:480: ValueWarning: No frequency information was provided, so inferred frequency D will be used.
+[2026-11-29T12:29:44.721+0000] {subprocess.py:106} INFO -   self._init_dates(dates, freq)
+[2026-11-29T12:29:45.940+0000] {subprocess.py:106} INFO - Training Bitcoin forecasting model...
+[2026-11-29T12:29:45.941+0000] {subprocess.py:106} INFO - 
+[2026-11-29T12:29:45.943+0000] {subprocess.py:106} INFO - Model Training Completed!
+[2026-11-29T12:29:45.944+0000] {subprocess.py:106} INFO - 
+[2026-11-29T12:29:45.945+0000] {subprocess.py:106} INFO - Model Evaluation:
+[2026-11-29T12:29:45.946+0000] {subprocess.py:106} INFO - MAE: 1266.14
+[2026-11-29T12:29:45.948+0000] {subprocess.py:106} INFO - RMSE: 1457.4
+[2026-11-29T12:29:45.949+0000] {subprocess.py:106} INFO - MAPE: 2.13 %
+[2026-11-29T12:29:45.951+0000] {subprocess.py:106} INFO - 
+[2026-11-29T12:29:45.953+0000] {subprocess.py:106} INFO - 7-Day Bitcoin Forecast:
+[2026-11-29T12:29:45.955+0000] {subprocess.py:106} INFO -         Date  Predicted_Close
+[2026-11-29T12:29:45.956+0000] {subprocess.py:106} INFO - 0 2026-11-30     58879.060250
+[2026-11-29T12:29:45.958+0000] {subprocess.py:106} INFO - 1 2026-12-01     58886.704294
+[2026-11-29T12:29:45.959+0000] {subprocess.py:106} INFO - 2 2026-12-02     58909.129615
+[2026-11-29T12:29:45.960+0000] {subprocess.py:106} INFO - 3 2026-12-03     58925.421732
+[2026-11-29T12:29:45.961+0000] {subprocess.py:106} INFO - 4 2026-12-04     58934.159250
+[2026-11-29T12:29:45.962+0000] {subprocess.py:106} INFO - 5 2026-12-05     58933.668782
+[2026-11-29T12:29:45.963+0000] {subprocess.py:106} INFO - 6 2026-12-06     58933.164733
+[2026-11-29T12:29:45.964+0000] {subprocess.py:106} INFO - 
+[2026-11-29T12:29:45.965+0000] {subprocess.py:106} INFO - Model saved at: /opt/***/models/btc_arima_model.pkl
+[2026-11-29T12:29:46.375+0000] {subprocess.py:110} INFO - Command exited with return code 0
+[2026-11-29T12:29:46.462+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-11-29T12:29:46.463+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=btc_daily_etl_pipeline, task_id=train_and_evaluate_model, run_id=scheduled__2026-11-28T00:00:00+00:00, execution_date=20261128T000000, start_date=20261129T122935, end_date=20261129T122946
+[2026-11-29T12:29:46.563+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-11-29T12:29:46.614+0000] {taskinstance.py:3901} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-11-29T12:29:46.620+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

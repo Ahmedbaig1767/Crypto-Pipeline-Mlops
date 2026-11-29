@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: btc-forecast-api
-          image: YOUR_DOCKERHUB_USERNAME/btc-forecast-api:latest
+          image: ahmee116/btc-forecast-api:latest
           imagePullPolicy: Always
 
           ports:
